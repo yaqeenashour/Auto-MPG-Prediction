@@ -1,5 +1,8 @@
+from pathlib import Path
+
 import streamlit as st
 import pandas as pd
+import joblib
 
 # Part 1: Page configuration
 st.set_page_config(
@@ -7,6 +10,20 @@ st.set_page_config(
     page_icon="🚗",
     layout="centered"
 )
+
+# Load the trained model
+@st.cache_resource
+def load_model():
+    model_path = (
+        Path(__file__).resolve().parent
+        / "models"
+        / "linear_regression_pipeline.joblib"
+    )
+
+    return joblib.load(model_path)
+
+
+model = load_model()
 
 st.title("🚗 Auto MPG Prediction")
 st.write("Enter the car specifications to predict fuel efficiency.")
@@ -57,8 +74,14 @@ input_data = pd.DataFrame({
     "origin": [origin]
 })
 
-# Part 4: Prediction button
+# Part 4: Prediction
 if st.button("Predict MPG"):
+
+    prediction = model.predict(input_data)[0]
+
     st.subheader("Entered Car Specifications")
     st.dataframe(input_data)
-    st.info("Prediction model will be connected later.")
+
+    st.success(
+        f"Predicted Fuel Efficiency: {prediction:.2f} MPG"
+    )
