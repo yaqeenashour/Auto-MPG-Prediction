@@ -1,17 +1,14 @@
 from pathlib import Path
-
 import streamlit as st
 import pandas as pd
 import joblib
 
-# Part 1: Page configuration
 st.set_page_config(
     page_title="Auto MPG Prediction",
     page_icon="🚗",
     layout="centered"
 )
 
-# Load the trained model
 @st.cache_resource
 def load_model():
     model_path = (
@@ -19,16 +16,13 @@ def load_model():
         / "models"
         / "linear_regression_pipeline.joblib"
     )
-
     return joblib.load(model_path)
-
 
 model = load_model()
 
 st.title("🚗 Auto MPG Prediction")
 st.write("Enter the car specifications to predict fuel efficiency.")
 
-# Part 2: User input
 st.header("Car Specifications")
 
 cylinders = st.selectbox(
@@ -63,7 +57,6 @@ origin = st.selectbox(
     "Origin", ["usa", "europe", "japan"]
 )
 
-# Part 3: Prepare user input
 input_data = pd.DataFrame({
     "cylinders": [cylinders],
     "displacement": [displacement],
@@ -74,14 +67,21 @@ input_data = pd.DataFrame({
     "origin": [origin]
 })
 
-# Part 4: Prediction
 if st.button("Predict MPG"):
-
     prediction = model.predict(input_data)[0]
+    km_per_liter = prediction * 0.425144
 
     st.subheader("Entered Car Specifications")
     st.dataframe(input_data)
 
-    st.success(
-        f"Predicted Fuel Efficiency: {prediction:.2f} MPG"
-    )
+    st.subheader("Prediction Result")
+    col1, col2 = st.columns(2)
+    col1.metric("Predicted Fuel Efficiency", f"{prediction:.2f} MPG")
+    col2.metric("Metric Equivalent", f"{km_per_liter:.2f} km/L")
+
+    if prediction >= 28:
+        st.success("Efficiency Rating: High Efficiency (Economical)")
+    elif prediction >= 20:
+        st.info("Efficiency Rating: Moderate Efficiency")
+    else:
+        st.warning("Efficiency Rating: Low Efficiency (High Fuel Consumption)")
